@@ -55,11 +55,4 @@ import Foundation
             }
             .sorted { $0.lowerBound < $1.lowerBound }
     }
-    
-    //Set initial default times for a given task
-    func giveInitialTimes(for task: Task) {
-        task.startDate = task.minutesToDate(anchorDate: Date(), minutes: 540)
-        task.endDate = task.minutesToDate(anchorDate: Date(), minutes: 600)
-    }
-
 }

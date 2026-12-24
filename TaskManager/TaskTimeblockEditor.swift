@@ -8,7 +8,6 @@ import SwiftUI
 struct TaskTimeblockEditor: View {
     var task: Task
     @Environment(\.calendar) private var calendar
-
     @State private var startMinutes: Double = 540 // 9:00 AM
     @State private var endMinutes: Double = 600 // 10:00 AM
     var busyRanges : [ClosedRange<Double>]
@@ -28,19 +27,26 @@ struct TaskTimeblockEditor: View {
                     .foregroundStyle(.secondary)
             }
             .font(.headline)
-
-            DayRangeSlider(startMinutes: $startMinutes, endMinutes: $endMinutes, busyRanges: busyRanges)
+            
+            if (task.startDate != nil && task.endDate != nil) {
+                DayRangeSlider(startMinutes: $startMinutes, endMinutes: $endMinutes, busyRanges: busyRanges)
                 .onChange(of: startMinutes) { _, newStart in
                     task.startDate = minutesToDate(for: newStart)
                 }
                 .onChange(of: endMinutes) { _, newEnd in
                     task.endDate = minutesToDate(for: newEnd)
                 }
+            } else {
+                DayRangeSliderStructure(busyRanges) {
+                    tappedStart, tappedEnd in
+                    task.startDate = minutesToDate(for: tappedStart)
+                    startMinutes = tappedStart
+                    task.endDate = minutesToDate(for: tappedEnd)
+                    endMinutes = tappedEnd
+                }
+            }
         }
         .padding()
-        .onAppear {
-            loadInitialTimes()
-        }
     }
 
     //converts the minutes to the date for the current day (ex: 540 -> 9:00AM)
@@ -51,25 +57,6 @@ struct TaskTimeblockEditor: View {
     //Formats to show time in a clean manner
     private func formattedTime(minutes: Double) -> String {
         minutesToDate(for: minutes).formatted(date: .omitted, time: .shortened)
-    }
-
-    //Loads the initial times for the current timeblock task.
-    private func loadInitialTimes() {
-        let startOfDay = calendar.startOfDay(for: anchorDay)
-
-        if let existingStart = task.startDate {
-            let mins = calendar.dateComponents([.minute], from: startOfDay, to: existingStart).minute ?? 540
-            startMinutes = Double((mins / 5) * 5)
-        }
-
-        if let existingEnd = task.endDate {
-            let mins = calendar.dateComponents([.minute], from: startOfDay, to: existingEnd).minute ?? Int(startMinutes + 30)
-            endMinutes = max(Double((mins / 5) * 5), startMinutes + 5)
-        } else {
-            // Ensure task gets initial dates if it started out unscheduled
-            task.startDate = minutesToDate(for: startMinutes)
-            task.endDate = minutesToDate(for: endMinutes)
-        }
     }
 }
 

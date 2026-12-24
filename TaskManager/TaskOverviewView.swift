@@ -2,7 +2,6 @@
 //  TaskOverviewView.swift
 //  TaskManager
 //
-//  Created by Sebastian  Herrera on 12/20/26.
 //
 
 import SwiftUI
@@ -30,7 +29,7 @@ struct TaskOverviewView : View {
                 .foregroundStyle(task.haveTime ? .blue : .secondary)
                 .onTapGesture {_ in
                     task.haveTime.toggle()
-                    taskManager.giveInitialTimes(for: task)
+                    //taskManager.giveInitialTimes(for: task)
                 }
         }
     }

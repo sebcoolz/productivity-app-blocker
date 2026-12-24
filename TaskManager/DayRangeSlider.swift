@@ -45,14 +45,12 @@ struct DayRangeSlider: View {
 
             ZStack(alignment: .leading) {
                 
-                // Includes background track and all taken timeslots for the day
-                DayRangeSliderStructure(busyRanges, trackWidth, xPosition)
-
+                DayRangeSliderStructure(busyRanges)
                 // Current timeblock segment between start and end
                 Capsule()
                     .fill(Color.accentColor)
                     .frame(width: max(endX - startX, 0), height: 6)
-                    .offset(x: startX) //+ thumbSize / 2)
+                    .offset(x: startX)
 
                 // Start handle
                 CircleHandle(thumbSize: thumbSize, handlePos: startX)
@@ -87,12 +85,19 @@ struct DayRangeSlider: View {
     }
 
     // Converts horizontal X coordinates back into 5 minute snapped values
-    private func minutes(for x: CGFloat, trackWidth: CGFloat) -> Double {
+    private func minutes(for x: CGFloat, trackWidth: CGFloat, shouldRound: Bool = true) -> Double {
         let clampedX = min(max(x, 0), trackWidth)
         let ratio = Double(clampedX / trackWidth)
         let rawMinutes = minMinutes + ratio * (maxMinutes - minMinutes)
-        return (rawMinutes / step).rounded() * step
+        
+        if shouldRound {
+            return (rawMinutes / step).rounded() * step
+        } else {
+            // Floors down to the start of the 5-minute slot (e.g., 598 -> 595)
+            return Double((Int(rawMinutes) / Int(step)) * Int(step))
+        }
     }
+    
 }
 
 

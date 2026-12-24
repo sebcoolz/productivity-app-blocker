@@ -16,10 +16,7 @@ struct TaskManagerView: View {
                     TaskOverviewView(task: task, taskManager: taskManager)
                     if task.haveTime {
                         TaskTimeBlockingView(task: task)
-                        Text("haveTime is true")
-                        if let startDate = task.startDate {
-                            TaskTimeblockEditor(task: task, busyRanges :  taskManager.busyRanges(on: startDate, excluding: task))
-                        }
+                        TaskTimeblockEditor(task: task, busyRanges :  taskManager.busyRanges(on: task.startDate ?? Date(), excluding: task))
                     }
                     
                     HStack {
