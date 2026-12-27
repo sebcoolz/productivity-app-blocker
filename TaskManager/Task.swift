@@ -21,11 +21,13 @@ import Foundation
     var startDate : Date?
     var endDate : Date?
     
+    /*
+     Not needed anymore due to the TaskManager.calendar being static now
     var calendar : Calendar {
         get {
             .current
         }
-    }
+    }*/
     
     init(
         title: String = "Untitled",
@@ -45,15 +47,15 @@ import Foundation
     
     //Converts minutes to a specific date (Given an anchor date for which the specific day will be for the minutes)
     func minutesToDate(anchorDate: Date, minutes : Double) -> Date {
-        let startOfDay = calendar.startOfDay(for: anchorDate)
-        return calendar.date(byAdding: .minute, value: Int(minutes), to: startOfDay) ?? startOfDay
+        let startOfDay = TaskManager.calendar.startOfDay(for: anchorDate)
+        return TaskManager.calendar.date(byAdding: .minute, value: Int(minutes), to: startOfDay) ?? startOfDay
     }
     
     //Converts a date to minutes (0...1440), only measures minutes in a single day
     func dateToMinutes(time : Date) -> Double {
         //guard let time else {return 0}
-        let startOfDay = calendar.startOfDay(for: time)
-        let difference = calendar.dateComponents([.minute], from: startOfDay, to: time)
+       // let startOfDay = TaskManager.calendar.startOfDay(for: time)
+        let difference = TaskManager.calendar.dateComponents([.minute], from: TaskManager.startOfDay(for: time), to: time)
         return Double(((difference.minute ?? 0) / 5) * 5)
     }
     
@@ -61,10 +63,10 @@ import Foundation
     func shiftByDays(_ days: Int) {
         //Actually smart strat lowkey. Just doing if let for the optional
         if let startDate {
-            self.startDate = calendar.date(byAdding: .day, value: days, to: startDate)
+            self.startDate = TaskManager.calendar.date(byAdding: .day, value: days, to: startDate)
         }
         if let endDate {
-            self.endDate = calendar.date(byAdding: .day, value: days, to: endDate)
+            self.endDate = TaskManager.calendar.date(byAdding: .day, value: days, to: endDate)
         }
     }
     
