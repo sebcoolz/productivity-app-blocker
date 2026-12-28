@@ -38,7 +38,7 @@ struct hourGridLines : View {
             ForEach(0..<TimeBlockConstants.hourLimit, id: \.self) { index in
                 VStack(spacing: 0) {
                     Divider()
-                    Text("\(index)")
+                    //Text("\(index)")
                     Spacer()
                 }
                 .frame(height: DayTimeBlockView.constants.hourHeight)

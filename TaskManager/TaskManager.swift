@@ -6,6 +6,9 @@ import Foundation
 
 
 @Observable class TaskManager {
+    
+    static let step : Double = 15
+    //static let stepInt : Int = (Int) (stepMins)
         
     //get property is implicit. This is read-only since no set is explicitly mentioned.
     static var calendar : Calendar { .current }

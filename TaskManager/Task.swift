@@ -21,14 +21,6 @@ import Foundation
     var startDate : Date?
     var endDate : Date?
     
-    /*
-     Not needed anymore due to the TaskManager.calendar being static now
-    var calendar : Calendar {
-        get {
-            .current
-        }
-    }*/
-    
     init(
         title: String = "Untitled",
         description: String? = nil,
@@ -56,7 +48,7 @@ import Foundation
         //guard let time else {return 0}
        // let startOfDay = TaskManager.calendar.startOfDay(for: time)
         let difference = TaskManager.calendar.dateComponents([.minute], from: TaskManager.startOfDay(for: time), to: time)
-        return Double(((difference.minute ?? 0) / 5) * 5)
+        return Double(((difference.minute ?? 0) / Int(TaskManager.step)) * Int(TaskManager.step))
     }
     
     //Increase the current timeblock by a given number of days.

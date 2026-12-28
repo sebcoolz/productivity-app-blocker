@@ -32,8 +32,9 @@ struct editableTaskBlock : View {
     let minuteBounds : (Double, Double)?
     let busy : [ClosedRange<Double>]
     let task : Task
+    @Binding var sheetTask : Task?
     
-    let step: Double = 5
+    //let step: Double = 5
     let selectedDate : Date
     
     var body : some View {
@@ -43,11 +44,28 @@ struct editableTaskBlock : View {
             
             let topY = CGFloat(startMins / 60.0) * DayTimeBlockView.constants.hourHeight
             let bottomY = CGFloat(endMins / 60.0) * DayTimeBlockView.constants.hourHeight
-            let height = max(bottomY - topY, 5)
+            let height = max(bottomY - topY, TaskManager.step)
             
             ZStack(alignment: .topLeading) {
                 taskCardContent(task: task, durationMins: endMins - startMins, height: height, isEditing: true)
+                    .overlay(alignment: .topTrailing) {
+                        if height >= 22 {
+                            Button {
+                                sheetTask = task
+                            } label: {
+                                Image(systemName: "info.circle.fill")
+                                    .font(.caption)
+                                    .foregroundStyle(Color.accentColor)
+                                    .padding(6)
+                            }
+                            .padding(.trailing, 8)
+                        }
+                    }
+                    .onTapGesture {
+                        sheetTask = task
+                    }
                     .offset(y: topY)
+                    
                 
                 // Top Handle -> Adjusts startDate
                 VerticalHandle(posY: topY, alignment: .leading)
@@ -55,7 +73,7 @@ struct editableTaskBlock : View {
                         DragGesture(coordinateSpace: .named("VerticalTimeline"))
                             .onChanged { value in
                                 let raw = snappedMinutes(forY: value.location.y)
-                                let clamped = min(max(raw, allowedMinStart), endMins - step)
+                                let clamped = min(max(raw, allowedMinStart), endMins - TaskManager.step)
                                 updateTaskTime(task, startMins: clamped, endMins: endMins)
                             }
                     )
@@ -66,7 +84,7 @@ struct editableTaskBlock : View {
                         DragGesture(coordinateSpace: .named("VerticalTimeline"))
                             .onChanged { value in
                                 let raw = snappedMinutes(forY: value.location.y)
-                                let clamped = max(min(raw, allowedMaxEnd), startMins + step)
+                                let clamped = max(min(raw, allowedMaxEnd), startMins + TaskManager.step)
                                 updateTaskTime(task, startMins: startMins, endMins: clamped)
                             }
                     )
@@ -84,7 +102,7 @@ struct editableTaskBlock : View {
         let totalHeight = DayTimeBlockView.constants.hourHeight * 24
         let clampedY = min(max(y, 0), totalHeight)
         let raw = Double(clampedY / totalHeight) * 1440
-        return (raw / step).rounded() * step
+        return (raw / TaskManager.step).rounded() * TaskManager.step
     }
     
 }

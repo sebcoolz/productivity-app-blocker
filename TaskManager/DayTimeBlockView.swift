@@ -10,9 +10,12 @@ struct DayTimeBlockView: View {
     @Bindable var taskManager: TaskManager
     @State private var selectedDate: Date = .now
     
+    //Measures the task for which the sheet will be shown for.
+    @State private var sheetTask: Task? = nil
+    
     struct constants {
         static let hourHeight: CGFloat = 60
-        static let step: Double = 5
+        //static let step: Double = 5
         static let handleHitSize: CGFloat = 24
     }
         
@@ -54,7 +57,7 @@ struct DayTimeBlockView: View {
                                      }*/
                                     
                                     if taskManager.editingTask?.id == task.id {
-                                        editableTaskBlock(minuteBounds: minuteBounds(for: task), busy: taskManager.busyRanges(on: selectedDate, excluding: task), task: task, selectedDate: selectedDate)
+                                        editableTaskBlock(minuteBounds: minuteBounds(for: task), busy: taskManager.busyRanges(on: selectedDate, excluding: task), task: task, sheetTask: $sheetTask, selectedDate: selectedDate)
                                     } else {
                                         staticTaskBlock(minuteBounds: minuteBounds(for: task), editingTask: $taskManager.editingTask, task: task)
                                     }
@@ -80,6 +83,8 @@ struct DayTimeBlockView: View {
                     proxy.scrollTo("hour-\(targetHour)", anchor: .top)
                 }
             }
+        }.sheet(item: $sheetTask) { taskToEdit in
+            TaskDetailSheet(task: taskToEdit, taskManager: taskManager)
         }
     }
     
@@ -89,8 +94,8 @@ struct DayTimeBlockView: View {
         let totalHeight = DayTimeBlockView.constants.hourHeight * 24
         let clampedY = min(max(y, 0), totalHeight)
         let rawMinutes = Double(clampedY / totalHeight) * 1440
-        let tappedStart = min(Double((Int(rawMinutes) / Int(DayTimeBlockView.constants.step)) * Int(DayTimeBlockView.constants.step)), 1435)
-        let tappedEnd = tappedStart + DayTimeBlockView.constants.step
+        let tappedStart = min(Double((Int(rawMinutes) / Int(TaskManager.step)) * Int(TaskManager.step)), (1440 - TaskManager.step)) //1435)
+        let tappedEnd = tappedStart + TaskManager.step //DayTimeBlockView.constants.step
         
         // Uses your existing TaskManager busyRanges function!
         let busy = taskManager.busyRanges(on: selectedDate)
@@ -119,15 +124,12 @@ struct DayTimeBlockView: View {
         let rawStart = TaskManager.calendar.dateComponents([.minute], from: startOfDay, to: start).minute ?? 0
         let rawEnd = TaskManager.calendar.dateComponents([.minute], from: startOfDay, to: end).minute ?? 0
         
-        let startMins = Double(min(max(0, (rawStart / 5) * 5), 1435))
-        let endMins = max(Double(min(1440, (rawEnd / 5) * 5)), startMins + 5)
+        let startMins = Double(min(max(0, (rawStart / Int(TaskManager.step)) * Int(TaskManager.step)), (1440 - Int(TaskManager.step))))//1435))
+        let endMins = max(Double(min(1440, (rawEnd / Int(TaskManager.step)) * Int(TaskManager.step))), (startMins + TaskManager.step))
         return (startMins, endMins)
     }
     
 }
-
-
-
 
 
 #Preview {
