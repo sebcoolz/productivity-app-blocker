@@ -13,7 +13,7 @@ struct currentTimeIndicator : View {
     
     var body : some View {
         let nowMinutes = currentMinuteOfDay
-        let yOffset = (nowMinutes / 60.0) * DayTimeBlockView.constants.hourHeight //Offset from top by which to now show red line
+        let yOffset = (nowMinutes / 60.0) * CalendarContentView.constants.hourHeight //Offset from top by which to now show red line
         
         return HStack(spacing: 0) {
             Circle()
@@ -41,12 +41,11 @@ struct hourGridLines : View {
                     //Text("\(index)")
                     Spacer()
                 }
-                .frame(height: DayTimeBlockView.constants.hourHeight)
+                .frame(height: CalendarContentView.constants.hourHeight)
             }
         }
     }
 }
-
 
 
 // MARK: - Header Bar
@@ -132,7 +131,7 @@ struct hourLabelsColumn : View {
                             .offset(y: -7) // Centers text right on the horizontal grid line
                     }
                 }
-                .frame(width: timeColumnWidth, height: DayTimeBlockView.constants.hourHeight, alignment: .topTrailing)
+                .frame(width: timeColumnWidth, height: CalendarContentView.constants.hourHeight, alignment: .topTrailing)
                 .id("hour-\(hour)") // Anchor for ScrollViewReader
             }
         }

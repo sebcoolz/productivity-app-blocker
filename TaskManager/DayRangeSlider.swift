@@ -57,7 +57,8 @@ struct DayRangeSlider: View {
                 // Start handle
                 CircleHandle(thumbSize: thumbSize, handlePos: startX)
                     .gesture(
-                        DragGesture()//coordinateSpace: .named("SliderTrack"))
+                        //So apparentaly with coordinate spaces, they  make whatever they are attachking to attach to that coordinate space for their local x positons and stuff. This is important for situations like this where by default, DragGesture attaches to the circlehandle instead of the geometryreader for its coordiantes. Only reason it's of course not completely messing up everything is because we actually have an offest that makes the circle visual of course look shifted. Still though, the draggesture sees it as starting form beginning still.
+                        DragGesture(coordinateSpace: .named("SliderTrack"))
                             .onChanged { value in
                                 let raw = minutes(for: value.location.x - thumbSize / 2, trackWidth: trackWidth)
                                 startMinutes = min(max(raw, allowedMinStart), endMinutes - step)
@@ -74,7 +75,7 @@ struct DayRangeSlider: View {
                             }
                     )
             }
-            //.coordinateSpace(name: "SliderTrack")
+            .coordinateSpace(name: "SliderTrack")
             .frame(height: thumbSize)
         }
         .frame(height: thumbSize)

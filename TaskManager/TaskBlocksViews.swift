@@ -10,11 +10,11 @@ struct staticTaskBlock : View {
     let minuteBounds : (Double, Double)?
     @Binding var editingTask : Task?
     let task : Task
-    
+        
     var body : some View {
         if let (startMins, endMins) = minuteBounds {
-            let topY = CGFloat(startMins / 60.0) * DayTimeBlockView.constants.hourHeight
-            let height = CGFloat((endMins - startMins) / 60.0) * DayTimeBlockView.constants.hourHeight
+            let topY = CGFloat(startMins / 60.0) * CalendarContentView.constants.hourHeight
+            let height = CGFloat((endMins - startMins) / 60.0) * CalendarContentView.constants.hourHeight
             
             taskCardContent(task: task, durationMins: endMins - startMins, height: height, isEditing: false)
                 .offset(y: topY)
@@ -36,14 +36,15 @@ struct editableTaskBlock : View {
     
     //let step: Double = 5
     let selectedDate : Date
+    let spaceName : String
     
     var body : some View {
         if let (startMins, endMins) = minuteBounds {
             let allowedMinStart = max(0, busy.filter { $0.upperBound <= startMins }.map(\.upperBound).max() ?? 0)
             let allowedMaxEnd = min(1440, busy.filter { $0.lowerBound >= endMins }.map(\.lowerBound).min() ?? 1440)
             
-            let topY = CGFloat(startMins / 60.0) * DayTimeBlockView.constants.hourHeight
-            let bottomY = CGFloat(endMins / 60.0) * DayTimeBlockView.constants.hourHeight
+            let topY = CGFloat(startMins / 60.0) * CalendarContentView.constants.hourHeight
+            let bottomY = CGFloat(endMins / 60.0) * CalendarContentView.constants.hourHeight
             let height = max(bottomY - topY, TaskManager.step)
             
             ZStack(alignment: .topLeading) {
@@ -70,7 +71,7 @@ struct editableTaskBlock : View {
                 // Top Handle -> Adjusts startDate
                 VerticalHandle(posY: topY, alignment: .leading)
                     .highPriorityGesture(
-                        DragGesture(coordinateSpace: .named("VerticalTimeline"))
+                        DragGesture(coordinateSpace: .named(spaceName))
                             .onChanged { value in
                                 let raw = snappedMinutes(forY: value.location.y)
                                 let clamped = min(max(raw, allowedMinStart), endMins - TaskManager.step)
@@ -81,7 +82,7 @@ struct editableTaskBlock : View {
                 // Bottom Handle -> Adjusts endDate
                 VerticalHandle(posY: bottomY, alignment: .trailing)
                     .highPriorityGesture(
-                        DragGesture(coordinateSpace: .named("VerticalTimeline"))
+                        DragGesture(coordinateSpace: .named(spaceName))
                             .onChanged { value in
                                 let raw = snappedMinutes(forY: value.location.y)
                                 let clamped = max(min(raw, allowedMaxEnd), startMins + TaskManager.step)
@@ -99,7 +100,7 @@ struct editableTaskBlock : View {
     
     
     private func snappedMinutes(forY y: CGFloat) -> Double {
-        let totalHeight = DayTimeBlockView.constants.hourHeight * 24
+        let totalHeight = CalendarContentView.constants.hourHeight * 24
         let clampedY = min(max(y, 0), totalHeight)
         let raw = Double(clampedY / totalHeight) * 1440
         return (raw / TaskManager.step).rounded() * TaskManager.step
@@ -121,13 +122,13 @@ struct taskCardContent: View {
             if height >= 14 {
                 Text(task.title)
                     .font(.caption.weight(.semibold))
-                    .lineLimit(1)
+                    .lineLimit(nil)
             }
             if height >= 30, let start = task.startDate, let end = task.endDate {
                 Text("\(start.formatted(date: .omitted, time: .shortened)) – \(end.formatted(date: .omitted, time: .shortened))")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
-                    .lineLimit(1)
+                    .lineLimit(nil)
             }
         }
         .padding(.horizontal, 8)
@@ -160,9 +161,9 @@ struct VerticalHandle: View {
             .frame(width: 14, height: 14)
             .padding(.horizontal, 18)
             .frame(maxWidth: .infinity, alignment: alignment)
-            .frame(height: DayTimeBlockView.constants.handleHitSize)
+            .frame(height: CalendarContentView.constants.handleHitSize)
             .contentShape(Rectangle())
-            .offset(y: posY - DayTimeBlockView.constants.handleHitSize / 2)
+            .offset(y: posY - CalendarContentView.constants.handleHitSize / 2)
     }
 }
 

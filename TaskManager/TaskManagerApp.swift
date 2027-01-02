@@ -8,7 +8,7 @@ import SwiftUI
 struct TaskManagerApp: App {
     var body: some Scene {
         WindowGroup {
-            DayTimeBlockView(taskManager: TaskManager())
+            CalendarContentView(taskManager: TaskManager())
         }
     }
 }

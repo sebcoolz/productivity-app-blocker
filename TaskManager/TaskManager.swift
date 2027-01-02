@@ -55,6 +55,35 @@ import Foundation
             .sorted { $0.lowerBound < $1.lowerBound }
     }
     
+    //This will be important for the weekly view for the Calendar.
+    // Returns the 7 dates (Sunday through Saturday) containing `date`
+    func daysInWeek(containing date: Date) -> [Date] {
+        guard let weekInterval = TaskManager.calendar.dateInterval(of: .weekOfYear, for: date) else { return [] }
+        
+        //compactMap is just a clean way to deal with nil even though it should never come down to returning that
+        return (0..<7).compactMap { offset in
+            TaskManager.calendar.date(byAdding: .day, value: offset, to: weekInterval.start)
+        }
+    }
+    
+    
+    //Kind of a strange function. This essentially starts the month at the beginning and keeps going overlapping to either stopping at the end of the month or a little extra days in order to keep the rectangle shape.
+    // Returns a 35 or 42-day grid padded with leading/trailing days to align columns with Sun-Sat
+    func daysInMonthGrid(containing date: Date) -> [Date] {
+        guard let monthInterval = TaskManager.calendar.dateInterval(of: .month, for: date),
+              let firstWeek = TaskManager.calendar.dateInterval(of: .weekOfMonth, for: monthInterval.start) else { return [] }
+            
+        var days: [Date] = []
+        var current = firstWeek.start
+        // Always fill complete 7-day weeks until we pass the end of the month
+        //Note, this < monthInterval.end has the end actually referring to midnight of the last day which technically just means the next day at that point, since we are of course referring to the very beginning like midnight of the start of the month.
+        while current < monthInterval.end || days.count % 7 != 0 {
+            days.append(current)
+            current = TaskManager.calendar.date(byAdding: .day, value: 1, to: current) ?? current
+        }
+        return days
+    }
+    
     
     // Check if the viewed day is Today (useful for showing the red current-time line)
     func isToday(_ date: Date) -> Bool {
@@ -69,7 +98,7 @@ import Foundation
         return Double(mins)
     }
     
-    
+    //Shifting this day will depend on the view?
     func shiftSelectedDate(by days: Int, current: Date) -> Date {
         TaskManager.calendar.date(byAdding: .day, value: days, to: current) ?? current
     }

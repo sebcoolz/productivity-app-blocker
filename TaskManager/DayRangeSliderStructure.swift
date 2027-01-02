@@ -50,6 +50,8 @@ struct DayRangeSliderStructure : View {
                             }
                         }
                         .offset(x: hourX - 0.5, y: isMajorHour ? 6 : 0)
+                        //0.5
+                        //thumbSize / 2
                     }
                 
                 // 3. Visual ranges for existing taken time slots
@@ -116,6 +118,10 @@ struct DayRangeSliderStructure : View {
     }
 
 
+}
+
+#Preview {
+    TaskManagerView()
 }
 
 /*
